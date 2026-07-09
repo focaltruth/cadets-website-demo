@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAMUG — Program Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+
+    <!-- GLOBAL HEADER -->
+    <header class="global-header">
+
+      <!-- Top tier — white bar: CCIS label + TAMU logo -->
+      <div class="global-header-top">
+        <span class="global-header-top-name">CCIS Program</span>
+        <img src="images/TAM-PrimaryMarkB.png" alt="Texas A&amp;M University Galveston Campus logo" class="global-header-logo-img" />
+      </div>
+
+      <!-- Bottom tier — maroon bar: nav links + profile -->
+      <div class="global-header-bottom">
+        <nav class="global-nav">
+          <button class="global-nav-item active" id="gnav-pm"         onclick="switchApp('pm')">Program Manager</button>
+          <button class="global-nav-item"         id="gnav-instructor" onclick="switchApp('instructor')">Instructor Panel</button>
+          <button class="global-nav-item"         id="gnav-reporting"  onclick="switchApp('reporting')">Reporting</button>
+          <button class="global-nav-item"         id="gnav-usermgmt"  onclick="switchApp('usermgmt')">User Management</button>
+        </nav>
+
+        <div class="profile-menu-wrap">
+          <button class="profile-trigger" onclick="toggleProfileMenu(event)">
+            <div class="profile-avatar">EA</div>
+            <span class="profile-name">Ezra Aryeh</span>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="opacity:0.6;margin-left:2px;"><path d="M2 4l4 4 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+
+          <div class="profile-menu" id="profile-menu">
+            <button class="profile-menu-item" onclick="closeProfileMenu()">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 13c0-2.8 2.7-4 6-4s6 1.2 6 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              Settings
+            </button>
+            <div class="profile-menu-divider"></div>
+            <button class="profile-menu-item profile-menu-item-danger" onclick="closeProfileMenu()">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Log out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════
+         APP SHELL — Program Manager
+    ═══════════════════════════════════════ -->
+    <div class="app-shell active" id="app-pm">
+
+      <!-- VIEW 1 — ALL PROGRAMS (LIST) -->
+      <div class="view active" id="view-list">
+        <div class="sidebar">
+          <div class="sb-body" style="padding-top:14px;">
+            <span class="sb-label">Programs</span>
+            <div class="nav-item active">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+              All programs
+            </div>
+            <span class="sb-label" style="margin-top:16px;">Recent</span>
+            <div class="nav-item" onclick="openProgram()" style="padding:5px 10px;"><div class="tree-dot"></div>2028 License Program</div>
+            <div class="nav-item" style="padding:5px 10px;"><div class="tree-dot"></div>2026 Cadet Program</div>
+            <div class="nav-item" style="padding:5px 10px;"><div class="tree-dot"></div>2024 Engine Officer</div>
+            <div style="padding:6px 10px;margin-top:8px;"><span style="font-size:13px;color:var(--color-text-tertiary);cursor:pointer;" onclick="openNewProgModal()">+ New program</span></div>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;">
+          <div style="padding:10px 22px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+            <span style="font-size:15px;font-weight:500;color:var(--color-text-primary);">All programs</span>
+            <button class="btn-primary" onclick="openNewProgModal()">+ New program</button>
+          </div>
+          <div style="padding:0 22px 10px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M10 10l3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <input type="text" id="search-input" placeholder="Search programs..." class="search-input" oninput="applyFilters()" />
+            </div>
+            <select class="filter-select" id="filter-status" onchange="applyFilters()">
+              <option value="">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Draft">Draft</option>
+            </select>
+            <select class="filter-select" id="filter-year" onchange="applyFilters()">
+              <option value="">All years</option>
+              <option value="2022">2022</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+              <option value="2030">2030</option>
+              <option value="2031">2031</option>
+              <option value="2032">2032</option>
+            </select>
+          </div>
+          <div style="flex:1;overflow-y:auto;">
+            <table class="list-table">
+              <colgroup><col style="width:48%"/><col style="width:17%"/><col style="width:17%"/><col style="width:18%"/></colgroup>
+              <thead>
+                <tr><th>Program</th><th>Start date</th><th>End date</th><th>Status</th></tr>
+              </thead>
+              <tbody id="programs-tbody">
+                <tr class="program-row" data-status="Active" data-start="2028" data-end="2032" onclick="openProgram()">
+                  <td><p class="prog-name">2028 License Program</p><p class="prog-desc">A sample license program covering deck and engine officer tracks.</p></td>
+                  <td><span class="prog-date">Jan 1, 2028</span></td>
+                  <td><span class="prog-date">Dec 31, 2032</span></td>
+                  <td><span class="badge badge-active"><span class="badge-dot" style="background:var(--color-text-success);"></span>Active</span></td>
+                </tr>
+                <tr class="program-row" data-status="Active" data-start="2026" data-end="2030">
+                  <td><p class="prog-name">2026 Cadet Program</p><p class="prog-desc">Maritime cadet training for entry-level deck and engine officers joining the merchant fleet.</p></td>
+                  <td><span class="prog-date">Jan 1, 2026</span></td>
+                  <td><span class="prog-date">Dec 31, 2030</span></td>
+                  <td><span class="badge badge-active"><span class="badge-dot" style="background:var(--color-text-success);"></span>Active</span></td>
+                </tr>
+                <tr class="program-row" data-status="Active" data-start="2024" data-end="2028">
+                  <td><p class="prog-name">2024 Engine Officer Program</p><p class="prog-desc">Specialized engine room certification and STCW endorsement track for engineering cadets.</p></td>
+                  <td><span class="prog-date">Jan 1, 2024</span></td>
+                  <td><span class="prog-date">Dec 31, 2028</span></td>
+                  <td><span class="badge badge-active"><span class="badge-dot" style="background:var(--color-text-success);"></span>Active</span></td>
+                </tr>
+                <tr class="program-row" data-status="Draft" data-start="2023" data-end="2027">
+                  <td><p class="prog-name">2023 Basic Safety Program</p><p class="prog-desc">Foundational STCW basic safety training required for all incoming cadets before sea duty.</p></td>
+                  <td><span class="prog-date">Jan 1, 2023</span></td>
+                  <td><span class="prog-date">Dec 31, 2027</span></td>
+                  <td><span class="badge badge-draft"><span class="badge-dot" style="background:var(--color-text-tertiary);"></span>Draft</span></td>
+                </tr>
+                <tr class="program-row" data-status="Draft" data-start="2022" data-end="2026">
+                  <td><p class="prog-name">2022 Navigation Certificate</p><p class="prog-desc">Advanced navigation and seamanship certification for officers seeking additional qualifications.</p></td>
+                  <td><span class="prog-date">Jan 1, 2022</span></td>
+                  <td><span class="prog-date">Dec 31, 2026</span></td>
+                  <td><span class="badge badge-draft"><span class="badge-dot" style="background:var(--color-text-tertiary);"></span>Draft</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2 — PROGRAM DETAIL -->
+      <div class="view" id="view-detail">
+        <div class="sidebar">
+          <div class="sb-body" style="padding-top:14px;">
+            <span class="sb-label">Programs</span>
+            <div class="nav-item" onclick="goBack()" style="margin-bottom:2px;">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+              All programs
+            </div>
+            <div>
+              <div class="nav-item" style="justify-content:flex-start;" onclick="toggleTree('p1')">
+                <svg class="tree-chevron open" id="chev-p1" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;color:var(--color-text-primary);">2028 License Program</span>
+              </div>
+              <div class="tree-children open" id="children-p1">
+                <div class="nav-item active" id="nav-overview" onclick="switchSection('overview',this)"><div class="tree-dot"></div>Overview</div>
+                <div class="nav-item" id="nav-licenses" onclick="switchSection('licenses',this)"><div class="tree-dot"></div>Licenses<span class="tree-count">2</span></div>
+                <div class="nav-item" id="nav-stcw" onclick="switchSection('stcw',this)"><div class="tree-dot"></div>STCW Endorsements<span class="tree-count" id="stcw-nav-count">0</span></div>
+                <div class="nav-item" id="nav-tamug" onclick="switchSection('tamug',this)"><div class="tree-dot"></div>TAMUG Courses<span class="tree-count">2</span></div>
+                <div class="nav-item" id="nav-external" onclick="switchSection('external',this)"><div class="tree-dot"></div>External Courses<span class="tree-count">0</span></div>
+                <div class="nav-item" id="nav-assessment" onclick="switchSection('assessment',this)"><div class="tree-dot"></div>Assessment Groups<span class="tree-count">1</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="nav-item" style="justify-content:flex-start;" onclick="toggleTree('p2')">
+                <svg class="tree-chevron" id="chev-p2" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;">2026 Cadet Program</span>
+              </div>
+              <div class="tree-children" id="children-p2">
+                <div class="nav-item"><div class="tree-dot"></div>Overview</div>
+                <div class="nav-item"><div class="tree-dot"></div>Licenses<span class="tree-count">1</span></div>
+                <div class="nav-item"><div class="tree-dot"></div>STCW Endorsements<span class="tree-count">3</span></div>
+                <div class="nav-item"><div class="tree-dot"></div>TAMUG Courses<span class="tree-count">4</span></div>
+                <div class="nav-item"><div class="tree-dot"></div>External Courses<span class="tree-count">0</span></div>
+                <div class="nav-item"><div class="tree-dot"></div>Assessment Groups<span class="tree-count">2</span></div>
+              </div>
+            </div>
+            <div style="padding:6px 10px;margin-top:6px;"><span style="font-size:13px;color:var(--color-text-tertiary);cursor:pointer;" onclick="openNewProgModal()">+ New program</span></div>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;">
+          <div class="breadcrumb">
+            <span class="bc-link" onclick="goBack()">Programs</span>
+            <span class="bc-sep">/</span>
+            <span class="bc-link" onclick="switchSection('overview', document.getElementById('nav-overview'))">2028 License Program</span>
+            <span class="bc-sep">/</span>
+            <span class="bc-cur" id="bc-section">Overview</span>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:28px 28px 40px;">
+            <!-- OVERVIEW -->
+            <div id="section-overview" class="section-panel active">
+              <button class="back-to-comp-link" onclick="goBack()" style="margin-bottom:14px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Back to program list
+              </button>
+              <div contenteditable="true" class="editable prog-title-edit" data-placeholder="Program name" spellcheck="false">2028 License Program</div>
+              <div contenteditable="true" class="editable prog-desc-edit" data-placeholder="Add a description..." spellcheck="false" style="margin-top:5px;">A sample license program for testing purposes.</div>
+              <div style="display:flex;gap:28px;margin:18px 0 30px;">
+                <div>
+                  <p style="font-size:12px;color:var(--color-text-tertiary);margin:0 0 3px;padding-left:6px;">Start date</p>
+                  <div style="position:relative;display:inline-block;">
+                    <div class="prog-date-val editable" id="start-display" onclick="document.getElementById('start-input').showPicker?document.getElementById('start-input').showPicker():document.getElementById('start-input').focus()">Jan 1, 2028</div>
+                    <input type="date" id="start-input" value="2028-01-01" onchange="updateDate('start',this.value)" style="position:absolute;opacity:0;pointer-events:none;top:0;left:0;width:1px;height:1px;" />
+                  </div>
+                </div>
+                <div>
+                  <p style="font-size:12px;color:var(--color-text-tertiary);margin:0 0 3px;padding-left:6px;">End date</p>
+                  <div style="position:relative;display:inline-block;">
+                    <div class="prog-date-val editable" id="end-display" onclick="document.getElementById('end-input').showPicker?document.getElementById('end-input').showPicker():document.getElementById('end-input').focus()">Dec 31, 2032</div>
+                    <input type="date" id="end-input" value="2032-12-31" onchange="updateDate('end',this.value)" style="position:absolute;opacity:0;pointer-events:none;top:0;left:0;width:1px;height:1px;" />
+                  </div>
+                </div>
+              </div>
+              <p style="font-size:12px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.05em;margin:0 0 8px;">Program summary</p>
+              <div class="summary-section">
+                <div class="summary-row-item">
+                  <div class="sum-header" onclick="toggleSum('sl')">
+                    <div style="display:flex;align-items:center;gap:10px;"><div class="dot-filled"></div><span style="font-size:14px;color:var(--color-text-primary);">Licenses</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;color:var(--color-text-tertiary);">2 added</span><svg class="sum-chevron" id="arr-sl" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                  </div>
+                  <div class="sum-body" id="sl">
+                    <div class="sum-item">Deck Officer License</div>
+                    <div class="sum-item">Engine Officer License</div>
+                    <div style="margin-top:8px;"><button class="btn-add-sm" onclick="switchSection('licenses',document.getElementById('nav-licenses'))">+ Add license</button></div>
+                  </div>
+                </div>
+                <div class="summary-row-item">
+                  <div class="sum-header" onclick="toggleSum('ss')">
+                    <div style="display:flex;align-items:center;gap:10px;"><div class="dot-filled"></div><span style="font-size:14px;color:var(--color-text-primary);">STCW Endorsements</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;color:var(--color-text-tertiary);" id="overview-stcw-count">0 added</span><svg class="sum-chevron" id="arr-ss" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                  </div>
+                  <div class="sum-body" id="ss">
+                    <div id="overview-stcw-list"><p style="font-size:13px;color:var(--color-text-tertiary);margin:0;font-style:italic;">No endorsements added yet.</p></div>
+                    <div style="margin-top:8px;"><button class="btn-add-sm" onclick="switchSection('stcw',document.getElementById('nav-stcw'))">+ Add endorsement</button></div>
+                  </div>
+                </div>
+                <div class="summary-row-item">
+                  <div class="sum-header" onclick="toggleSum('st')">
+                    <div style="display:flex;align-items:center;gap:10px;"><div class="dot-filled"></div><span style="font-size:14px;color:var(--color-text-primary);">TAMUG Courses</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;color:var(--color-text-tertiary);">2 added</span><svg class="sum-chevron" id="arr-st" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                  </div>
+                  <div class="sum-body" id="st">
+                    <div class="sum-item">MARI 101 — Introduction to Maritime Studies</div>
+                    <div class="sum-item">MARI 215 — Navigation and Seamanship</div>
+                    <div style="margin-top:8px;"><button class="btn-add-sm" onclick="switchSection('tamug',document.getElementById('nav-tamug'))">+ Add course</button></div>
+                  </div>
+                </div>
+                <div class="summary-row-item">
+                  <div class="sum-header" onclick="toggleSum('se')">
+                    <div style="display:flex;align-items:center;gap:10px;"><div class="dot-empty"></div><span style="font-size:14px;color:var(--color-text-primary);">External Courses</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;color:var(--color-text-tertiary);font-style:italic;">None added</span><svg class="sum-chevron" id="arr-se" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                  </div>
+                  <div class="sum-body" id="se">
+                    <p style="font-size:13px;color:var(--color-text-tertiary);margin:0 0 8px;font-style:italic;">No external courses added yet.</p>
+                    <button class="btn-add-sm" onclick="switchSection('external',document.getElementById('nav-external'))">+ Add external course</button>
+                  </div>
+                </div>
+                <div class="summary-row-item">
+                  <div class="sum-header" onclick="toggleSum('sa')">
+                    <div style="display:flex;align-items:center;gap:10px;"><div class="dot-filled"></div><span style="font-size:14px;color:var(--color-text-primary);">Assessment Groups</span></div>
+                    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;color:var(--color-text-tertiary);">1 added</span><svg class="sum-chevron" id="arr-sa" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                  </div>
+                  <div class="sum-body" id="sa">
+                    <div class="sum-item">Navigation Competency Group</div>
+                    <div style="margin-top:8px;"><button class="btn-add-sm" onclick="switchSection('assessment',document.getElementById('nav-assessment'))">+ Add group</button></div>
+                  </div>
+                </div>
+              </div>
+              <p style="font-size:12px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.05em;margin:24px 0 10px;">Recent activity</p>
+              <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:16px;display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;gap:10px;"><div class="activity-dot"></div><p style="font-size:14px;color:var(--color-text-secondary);margin:0;">Deck Officer License updated · 2 days ago</p></div>
+                <div style="display:flex;gap:10px;"><div class="activity-dot"></div><p style="font-size:14px;color:var(--color-text-secondary);margin:0;">OICNW endorsement added · 4 days ago</p></div>
+                <div style="display:flex;gap:10px;"><div class="activity-dot"></div><p style="font-size:14px;color:var(--color-text-secondary);margin:0;">MARI-101 external course added · 1 week ago</p></div>
+              </div>
+            </div>
+            <!-- LICENSES -->
+            <div id="section-licenses" class="section-panel">
+              <button class="back-to-comp-link" onclick="switchSection('overview', document.getElementById('nav-overview'))" style="margin-bottom:16px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Go back to 2028 License Program
+              </button>
+              <h2 style="font-size:18px;font-weight:500;margin:0 0 4px;color:var(--color-text-primary);font-family:'Oswald',sans-serif;">Licenses</h2>
+              <p style="font-size:14px;color:var(--color-text-tertiary);margin:0 0 20px;">2 licenses in this program</p>
+              <div class="item-card"><div style="flex:1;min-width:0;"><p class="item-card-title">Deck Officer License</p><p class="item-card-desc">Covers mandatory and optional endorsements for deck operations and navigation.</p></div><button class="btn-edit-sm" style="margin-left:12px;flex-shrink:0;">Edit</button></div>
+              <div class="item-card"><div style="flex:1;min-width:0;"><p class="item-card-title">Engine Officer License</p><p class="item-card-desc">Covers mandatory and optional endorsements for engine room operations.</p></div><button class="btn-edit-sm" style="margin-left:12px;flex-shrink:0;">Edit</button></div>
+              <button class="btn-add-bottom">+ Add license</button>
+            </div>
+            <!-- STCW -->
+            <div id="section-stcw" class="section-panel">
+              <button class="back-to-comp-link" onclick="switchSection('overview', document.getElementById('nav-overview'))" style="margin-bottom:16px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Go back to 2028 License Program
+              </button>
+              <h2 style="font-size:18px;font-weight:500;margin:0 0 4px;color:var(--color-text-primary);font-family:'Oswald',sans-serif;">STCW Endorsements</h2>
+              <p style="font-size:14px;color:var(--color-text-tertiary);margin:0 0 20px;" id="stcw-count">No endorsements added yet</p>
+              <div id="stcw-cards-list"></div>
+              <div class="empty-state" id="stcw-empty">
+                <p style="font-size:14px;color:var(--color-text-tertiary);margin:0 0 6px;">No endorsements have been created yet.</p>
+                <p style="font-size:13px;color:var(--color-text-tertiary);margin:0;">Use the button below to create your first endorsement.</p>
+              </div>
+              <button class="btn-add-bottom" onclick="openBuilder()">+ Create endorsement</button>
+            </div>
+            <!-- TAMUG -->
+            <div id="section-tamug" class="section-panel">
+              <button class="back-to-comp-link" onclick="switchSection('overview', document.getElementById('nav-overview'))" style="margin-bottom:16px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Go back to 2028 License Program
+              </button>
+              <h2 style="font-size:18px;font-weight:500;margin:0 0 4px;color:var(--color-text-primary);font-family:'Oswald',sans-serif;">TAMUG Courses</h2>
+              <p style="font-size:14px;color:var(--color-text-tertiary);margin:0 0 20px;">2 courses in this program</p>
+              <div class="item-card"><div style="flex:1;min-width:0;"><p class="item-card-title">MARI 101 — Introduction to Maritime Studies</p><p class="item-card-desc">Foundational course covering maritime history, regulations, and career pathways.</p></div><div style="display:flex;gap:6px;margin-left:12px;flex-shrink:0;"><button class="btn-edit-sm">Edit</button><button class="btn-delete-sm">Delete</button></div></div>
+              <div class="item-card"><div style="flex:1;min-width:0;"><p class="item-card-title">MARI 215 — Navigation and Seamanship</p><p class="item-card-desc">Core navigation principles including chart reading, celestial, and coastal piloting.</p></div><div style="display:flex;gap:6px;margin-left:12px;flex-shrink:0;"><button class="btn-edit-sm">Edit</button><button class="btn-delete-sm">Delete</button></div></div>
+              <button class="btn-add-bottom">+ Add course</button>
+            </div>
+            <!-- EXTERNAL -->
+            <div id="section-external" class="section-panel">
+              <button class="back-to-comp-link" onclick="switchSection('overview', document.getElementById('nav-overview'))" style="margin-bottom:16px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Go back to 2028 License Program
+              </button>
+              <h2 style="font-size:18px;font-weight:500;margin:0 0 4px;color:var(--color-text-primary);font-family:'Oswald',sans-serif;">External Courses</h2>
+              <p style="font-size:14px;color:var(--color-text-tertiary);margin:0 0 20px;">No external courses added yet</p>
+              <div class="empty-state"><p style="font-size:14px;color:var(--color-text-tertiary);margin:0 0 6px;">No external courses have been added.</p><p style="font-size:13px;color:var(--color-text-tertiary);margin:0;">Use the button below to get started.</p></div>
+              <button class="btn-add-bottom">+ Add external course</button>
+            </div>
+            <!-- ASSESSMENT -->
+            <div id="section-assessment" class="section-panel">
+              <button class="back-to-comp-link" onclick="switchSection('overview', document.getElementById('nav-overview'))" style="margin-bottom:16px;">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Go back to 2028 License Program
+              </button>
+              <h2 style="font-size:18px;font-weight:500;margin:0 0 4px;color:var(--color-text-primary);font-family:'Oswald',sans-serif;">Assessment Groups</h2>
+              <p style="font-size:14px;color:var(--color-text-tertiary);margin:0 0 20px;">1 group in this program</p>
+              <div class="item-card"><div style="flex:1;min-width:0;"><p class="item-card-title">Navigation Competency Group</p><p class="item-card-desc">Assessment group covering all navigation-related STCW task evaluations.</p></div><div style="display:flex;gap:6px;margin-left:12px;flex-shrink:0;"><button class="btn-edit-sm">Edit</button><button class="btn-delete-sm">Delete</button></div></div>
+              <button class="btn-add-bottom">+ Add group</button>
+            </div>
+          </div>
+        </div>
+        <!-- Zone 3 -->
+        <div id="props-panel" style="display:none;width:220px;min-width:220px;border-left:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);padding:18px;overflow-y:auto;">
+          <div class="ctx-block" id="ctx-licenses">
+            <p class="ctx-panel-label">License overview</p>
+            <div class="ctx-stat"><p class="ctx-stat-label">Total licenses</p><p class="ctx-stat-val">2</p></div>
+            <div class="ctx-stat"><p class="ctx-stat-label">Endorsements linked</p><p class="ctx-stat-val">2</p></div>
+            <p style="font-size:12px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.05em;margin:16px 0 8px;">Breakdown</p>
+            <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;">
+              <div class="ctx-row"><span style="color:var(--color-text-primary);">Deck Officer</span><span style="font-size:12px;color:var(--color-text-tertiary);">2 end.</span></div>
+              <div class="ctx-row"><span style="color:var(--color-text-primary);">Engine Officer</span><span style="font-size:12px;color:var(--color-text-tertiary);">0 end.</span></div>
+            </div>
+          </div>
+          <div class="ctx-block" id="ctx-stcw">
+            <p class="ctx-panel-label">Endorsement overview</p>
+            <div class="ctx-stat"><p class="ctx-stat-label">Total endorsements</p><p class="ctx-stat-val" id="ctx-stcw-count">0</p></div>
+            <p style="font-size:12px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.05em;margin:16px 0 8px;">Endorsements</p>
+            <div id="ctx-stcw-list" style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;">
+              <p style="font-size:13px;color:var(--color-text-tertiary);margin:0;font-style:italic;">None yet</p>
+            </div>
+          </div>
+          <div class="ctx-block" id="ctx-tamug">
+            <p class="ctx-panel-label">Course overview</p>
+            <div class="ctx-stat"><p class="ctx-stat-label">TAMUG courses</p><p class="ctx-stat-val">2</p></div>
+          </div>
+          <div class="ctx-block" id="ctx-external">
+            <p class="ctx-panel-label">Course overview</p>
+            <div class="ctx-stat"><p class="ctx-stat-label">External courses</p><p class="ctx-stat-val">0</p></div>
+          </div>
+          <div class="ctx-block" id="ctx-assessment">
+            <p class="ctx-panel-label">Group overview</p>
+            <div class="ctx-stat"><p class="ctx-stat-label">Total groups</p><p class="ctx-stat-val">1</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3 — ENDORSEMENT BUILDER -->
+      <div class="view" id="view-builder">
+        <div class="sidebar">
+          <div class="sb-body" style="padding-top:14px;">
+            <span class="sb-label">Programs</span>
+            <div class="nav-item" onclick="backToDetail()" style="margin-bottom:2px;">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+              All programs
+            </div>
+            <div class="nav-item" style="justify-content:flex-start;">
+              <svg class="tree-chevron open" viewBox="0 0 12 12" fill="none"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;color:var(--color-text-primary);">2028 License Program</span>
+            </div>
+            <div style="padding-left:20px;">
+              <div class="nav-item" onclick="backToDetail()"><div class="tree-dot"></div>Overview</div>
+              <div class="nav-item" onclick="backToDetail()"><div class="tree-dot"></div>Licenses</div>
+              <div class="nav-item active"><div class="tree-dot"></div>STCW Endorsements</div>
+              <div class="nav-item" onclick="backToDetail()"><div class="tree-dot"></div>TAMUG Courses</div>
+              <div class="nav-item" onclick="backToDetail()"><div class="tree-dot"></div>External Courses</div>
+              <div class="nav-item" onclick="backToDetail()"><div class="tree-dot"></div>Assessment Groups</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="builder-main">
+          <div class="builder-zone2" id="builder-zone2">
+            <div class="breadcrumb">
+              <span class="bc-link" onclick="goBack()">Programs</span>
+              <span class="bc-sep">/</span>
+              <span class="bc-link" onclick="backToDetail()">2028 License Program</span>
+              <span class="bc-sep">/</span>
+              <span class="bc-link" onclick="backToDetail()">STCW Endorsements</span>
+              <span class="bc-sep">/</span>
+              <span class="bc-cur" id="builder-bc">New endorsement</span>
+            </div>
+
+            <div class="builder-zone2-body">
+              <!-- STEP 1 -->
+              <div class="bscreen active" id="bscreen-1">
+                <div class="steps">
+                  <div class="step-item active"><div class="step-num">1</div><span>Endorsement</span></div>
+                  <div class="step-sep"></div>
+                  <div class="step-item"><div class="step-num">2</div><span>Competence &amp; Proficiency</span></div>
+                  <div class="step-sep"></div>
+                  <div class="step-item"><div class="step-num">3</div><span>Tasks</span></div>
+                </div>
+                <p class="section-head">Endorsement details</p>
+                <div style="margin-bottom:16px;">
+                  <label class="form-label">Endorsement name</label>
+                  <input class="form-input" type="text" id="end-name" placeholder="e.g. Officer in Charge of a Navigational Watch" />
+                </div>
+                <div style="margin-bottom:22px;">
+                  <label class="form-label">Description (optional)</label>
+                  <textarea class="form-input" id="end-desc" rows="2" placeholder="Brief description of this endorsement..." style="resize:none;"></textarea>
+                </div>
+                <div class="divider"></div>
+                <p class="section-head">Task definition type</p>
+                <p style="font-size:14px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.6;">Choose how tasks are structured in this endorsement.</p>
+                <div class="mode-cards">
+                  <div class="mode-card selected" id="mc-nvic" onclick="selectMode('nvic')">
+                    <div class="mode-icon" style="background:#dbeafe;">
+                      <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="14" height="3" rx="1" stroke="#1e40af" stroke-width="1.2"/><rect x="1" y="6" width="14" height="3" rx="1" stroke="#1e40af" stroke-width="1.2"/><rect x="1" y="11" width="8" height="3" rx="1" stroke="#1e40af" stroke-width="1.2"/></svg>
+                    </div>
+                    <div class="mode-title">With NVIC tasks</div>
+                    <div class="mode-desc">Tasks follow the NVIC standard with numbered references (1.1.A, 1.1.B).</div>
+                    <span class="mode-tag" style="background:#dbeafe;color:#1e40af;">Maps to TAMUG courses</span>
+                  </div>
+                  <div class="mode-card" id="mc-tamug" onclick="selectMode('tamug')">
+                    <div class="mode-icon" style="background:#dcfce7;">
+                      <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#166534" stroke-width="1.2"/><path d="M5 8l2 2 4-4" stroke="#166534" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div class="mode-title">Without NVIC tasks</div>
+                    <div class="mode-desc">Tasks are custom internal TAMUG tasks.</div>
+                    <span class="mode-tag" style="background:#dcfce7;color:#166634;">Maps to external courses</span>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                  <button class="btn-ghost" onclick="backToDetail()">← Go back to STCW Endorsements</button>
+                  <button class="btn-primary" onclick="goToStep(2)">Next: Add competences →</button>
+                </div>
+              </div>
+
+              <!-- STEP 2 -->
+              <div class="bscreen" id="bscreen-2">
+                <div class="steps">
+                  <div class="step-item done"><div class="step-num">✓</div><span>Endorsement</span></div>
+                  <div class="step-sep"></div>
+                  <div class="step-item active"><div class="step-num">2</div><span>Competence &amp; Proficiency</span></div>
+                  <div class="step-sep"></div>
+                  <div class="step-item"><div class="step-num">3</div><span>Tasks</span></div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+                  <div>
+                    <h2 style="font-size:17px;font-weight:500;color:var(--color-text-primary);margin:0 0 4px;font-family:'Oswald',sans-serif;">Competences &amp; Proficiencies</h2>
+                    <p style="font-size:14px;color:var(--color-text-tertiary);margin:0;">Add competences first, then attach proficiencies to each.</p>
+                  </div>
+                  <button class="btn-outline" onclick="addCompetenceCard()">+ Add competence</button>
+                </div>
+                <div id="competence-cards-list">
+                  <div class="empty-state" id="comp-empty-state">
+                    <p style="font-size:14px;color:var(--color-text-tertiary);margin:0 0 6px;">No competences added yet.</p>
+                    <p style="font-size:13px;color:var(--color-text-tertiary);margin:0;">Click "+ Add competence" to get started.</p>
+                  </div>
+                </div>
+                <div class="build-tasks-footer" id="build-tasks-footer">
+                  <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div>
+                      <p style="font-size:14px;color:var(--color-text-primary);margin:0 0 2px;font-weight:500;" id="footer-summary">Add at least one competence and one proficiency to continue</p>
+                      <p style="font-size:13px;color:var(--color-text-tertiary);margin:0;" id="footer-detail"></p>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <button class="btn-ghost" onclick="goToStep(1)">← Back</button>
+                      <button class="btn-primary" id="btn-build-tasks" onclick="goToStep(3)" disabled>Build tasks →</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEP 3 -->
+              <div class="bscreen" id="bscreen-3">
+                <div class="steps">
+                  <div class="step-item done"><div class="step-num">✓</div><span>Endorsement</span></div>
+                  <div class="step-sep"></div>
+                  <div class="step-item done"><div class="step-num">✓</div><span>Competence &amp; Proficiency</span></div>
+                  <div class="step-sep"></div>
+                  <div class="step-item active"><div class="step-num">3</div><span>Tasks</span></div>
+                </div>
+                <div style="margin-bottom:22px;">
+                  <button class="back-to-comp-link" onclick="goToStep(2)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Back to Competences &amp; Proficiencies
+                  </button>
+                </div>
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:16px;">
+                  <div>
+                    <h2 style="font-size:17px;font-weight:500;color:var(--color-text-primary);margin:0 0 4px;font-family:'Oswald',sans-serif;">Task Builder</h2>
+                    <p style="font-size:14px;color:var(--color-text-tertiary);margin:0;" id="task-page-subtitle">Add tasks and link each one to a competence and proficiency.</p>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                    <span id="task-mode-badge-page"></span>
+                    <button class="btn-primary" onclick="finishBuilder()">Finish &amp; save</button>
+                  </div>
+                </div>
+                <div class="task-form-card" id="task-form-card">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                    <p style="font-size:15px;font-weight:500;color:var(--color-text-primary);margin:0;" id="task-form-heading">Add a task</p>
+                    <button class="btn-ghost" id="task-cancel-edit-btn" onclick="cancelTaskEdit()" style="display:none;">Cancel edit</button>
+                  </div>
+                  <div class="task-form-row-1">
+                    <div>
+                      <label class="form-label">Task no.</label>
+                      <input class="form-input" type="text" id="task-num" placeholder="1.1.A" />
+                    </div>
+                    <div style="flex:2;">
+                      <label class="form-label">Task name</label>
+                      <input class="form-input" type="text" id="task-name" placeholder="e.g. Adjust a sextant" />
+                    </div>
+                    <div style="flex:2;">
+                      <label class="form-label">Link STCW Competence</label>
+                      <select class="form-input form-select" id="task-comp-select" onchange="onTaskCompChange()">
+                        <option value="">— Select competence —</option>
+                      </select>
+                    </div>
+                    <div style="flex:2;">
+                      <label class="form-label">Link STCW Proficiency</label>
+                      <select class="form-input form-select" id="task-prof-select">
+                        <option value="">— Select competence first —</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="task-form-row-2">
+                    <div>
+                      <label class="form-label">Performance condition</label>
+                      <textarea class="form-input" id="task-condition" rows="3" placeholder="Describe the conditions under which the task is performed..." style="resize:vertical;"></textarea>
+                    </div>
+                    <div>
+                      <label class="form-label">Performance behavior</label>
+                      <textarea class="form-input" id="task-behavior" rows="3" placeholder="Describe the expected behavior..." style="resize:vertical;"></textarea>
+                    </div>
+                    <div>
+                      <label class="form-label">Performance standard</label>
+                      <textarea class="form-input" id="task-standard" rows="3" placeholder="Describe the standard of performance..." style="resize:vertical;"></textarea>
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+                    <button class="btn-primary" id="task-submit-btn" onclick="addTask()" style="padding:9px 32px;">+ Add task</button>
+                  </div>
+                </div>
+                <div style="margin-top:28px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                    <p style="font-size:15px;font-weight:500;color:var(--color-text-primary);margin:0;">Added tasks</p>
+                    <span style="font-size:13px;color:var(--color-text-tertiary);" id="task-list-count">0 tasks</span>
+                  </div>
+                  <div id="task-list-empty" style="background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:40px 16px;text-align:center;">
+                    <p style="font-size:14px;color:var(--color-text-tertiary);margin:0 0 4px;">No tasks added yet.</p>
+                    <p style="font-size:13px;color:var(--color-text-tertiary);margin:0;">Fill in the form above and click "+ Add task".</p>
+                  </div>
+                  <div id="task-list" class="task-list-grid"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /app-pm -->
+
+    <!-- ═══════════════════════════════════════
+         APP SHELL — Instructor Panel (placeholder)
+    ═══════════════════════════════════════ -->
+    <div class="app-shell" id="app-instructor">
+      <div class="placeholder-view">
+        <div class="placeholder-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="4" y="6" width="24" height="20" rx="3" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M10 12h12M10 17h8M10 22h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="24" cy="10" r="4" fill="var(--maroon)" stroke="white" stroke-width="1.5"/>
+            <path d="M22.5 10l1 1 2-2" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="placeholder-title">Instructor Panel</h1>
+        <p class="placeholder-desc">This is where instructors will manage cadet assessments, review task completions, and track training progress across active programs.</p>
+        <span class="placeholder-badge">In development</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         APP SHELL — Reporting (placeholder)
+    ═══════════════════════════════════════ -->
+    <div class="app-shell" id="app-reporting">
+      <div class="placeholder-view">
+        <div class="placeholder-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="3" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M9 22V17M14 22V13M19 22V16M24 22V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="placeholder-title">Reporting</h1>
+        <p class="placeholder-desc">Program completion rates, cadet progress summaries, STCW compliance reports, and exportable data views will be available here.</p>
+        <span class="placeholder-badge">In development</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         APP SHELL — User Management (placeholder)
+    ═══════════════════════════════════════ -->
+    <div class="app-shell" id="app-usermgmt">
+      <div class="placeholder-view">
+        <div class="placeholder-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle cx="12" cy="10" r="4" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M4 26c0-4.4 3.6-8 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="22" cy="14" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16 26c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="placeholder-title">User Management</h1>
+        <p class="placeholder-desc">Manage cadet and instructor accounts, assign roles, set program access permissions, and oversee user onboarding from a central dashboard.</p>
+        <span class="placeholder-badge">In development</span>
+      </div>
+    </div>
+
+    <!-- NEW PROGRAM MODAL -->
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;">
+          <h2 style="font-size:17px;font-weight:500;margin:0;color:var(--color-text-primary);font-family:'Oswald',sans-serif;">New program</h2>
+          <button onclick="closeNewProgModal()" style="background:none;border:none;font-size:22px;color:var(--color-text-tertiary);cursor:pointer;line-height:1;padding:0 4px;">×</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div><label class="modal-label">Program name</label><input type="text" class="modal-input" placeholder="e.g. 2030 License Program" /></div>
+          <div><label class="modal-label">Description</label><textarea class="modal-input" placeholder="Brief description of this program..." rows="3" style="resize:none;"></textarea></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div><label class="modal-label">Start date</label><input type="date" class="modal-input" /></div>
+            <div><label class="modal-label">End date</label><input type="date" class="modal-input" /></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:26px;">
+          <button onclick="closeNewProgModal()" class="btn-ghost" style="padding:9px 18px;">Cancel</button>
+          <button onclick="closeNewProgModal()" class="btn-primary">Create program</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </div>
+</body>
+</html>
